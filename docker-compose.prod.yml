@@ -1,0 +1,107 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: netsentry-postgres-prod
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: netsentry
+      POSTGRES_USER: netsentry
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+    volumes:
+      - postgres_prod_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U netsentry -d netsentry"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: netsentry-redis-prod
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_prod_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    volumes:
+        - ./backend/app:/app/backend/app
+    build:
+      context: .
+      dockerfile: deployment/Dockerfile.backend
+    container_name: netsentry-backend
+    restart: unless-stopped
+    command:
+      [
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        "--app-dir",
+        "backend",
+        "--proxy-headers",
+        "--forwarded-allow-ips=172.16.0.0/12,10.0.0.0/8,127.0.0.1",
+      ]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      APP_ENV: ${APP_ENV:-development}
+      DEBUG: "false"
+      DATABASE_URL: postgresql+asyncpg://netsentry:${DB_PASSWORD}@postgres:5432/netsentry
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY is required}
+      REFRESH_COOKIE_SECURE: ${REFRESH_COOKIE_SECURE:-true}
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  worker:
+    volumes:
+      - ./backend/app:/app/backend/app
+    user: root
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    build:
+      context: .
+      dockerfile: deployment/Dockerfile.backend
+    container_name: netsentry-worker
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DEBUG: "false"
+      DATABASE_URL: postgresql+asyncpg://netsentry:${DB_PASSWORD}@postgres:5432/netsentry
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY is required}
+      REFRESH_COOKIE_SECURE: ${REFRESH_COOKIE_SECURE:-true}
+    command: ["python", "-m", "app.workers.scan_worker"]
+
+  frontend:
+    build:
+      context: .
+      dockerfile: deployment/Dockerfile.frontend
+    container_name: netsentry-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:8080:80"
+
+volumes:
+  postgres_prod_data:
+  redis_prod_data:

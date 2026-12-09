@@ -1,0 +1,84 @@
+name: NetSentry CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: netsentry
+          POSTGRES_USER: netsentry
+          POSTGRES_PASSWORD: ci_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U netsentry -d netsentry"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      APP_ENV: test
+      DATABASE_URL: postgresql+asyncpg://netsentry:ci_test_password@127.0.0.1:5432/netsentry
+      REDIS_URL: redis://127.0.0.1:6379/0
+      JWT_SECRET_KEY: ci-testing-secret-key-at-least-32-bytes-long-2026
+      REFRESH_COOKIE_SECURE: "false"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Nmap & Backend dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y nmap
+          python -m pip install --upgrade pip
+          pip install -e "backend/.[dev]"
+
+      - name: Ruff lint & format check
+        run: |
+          ruff check backend
+          ruff format --check backend
+
+      - name: Run Alembic migrations
+        run: alembic upgrade head
+
+      - name: Run Pytest suite
+        run: python -m pytest backend/tests -v
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install & Build Dashboard
+        working-directory: frontend
+        run: |
+          npm install
+          npm run build

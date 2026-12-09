@@ -1,0 +1,241 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  --bg-page: #0b111e;
+  --bg-panel: #192133;
+  --bg-panel-alt: #131a29;
+  --bg-topbar: #060911;
+  --bg-inset: #101625;
+  --bg-hover: #212b42;
+  --border-subtle: #263148;
+  --border-strong: #364564;
+  --text-primary: #edf2f8;
+  --text-secondary: #98a6be;
+  --text-muted: #687691;
+
+  --wazuh-blue: #22b3ff;
+  --wazuh-blue-strong: #0ea5e9;
+  --wazuh-blue-bg: rgba(34, 179, 255, 0.14);
+  --vis-teal: #2dd4bf;
+  --vis-blue: #38bdf8;
+  --vis-rose: #f43f5e;
+  --vis-coral: #fb7185;
+  --vis-amber: #f59e0b;
+  --vis-plum: #818cf8;
+  --grid-stroke: #222d44;
+  --panel-shadow: 0 6px 20px rgba(3, 7, 18, 0.36);
+
+  /* Floating Animated Sidebar */
+  --sidebar-bg: linear-gradient(180deg, #131b2e 0%, #0d1323 100%);
+  --sidebar-border: rgba(125, 211, 252, 0.13);
+  --sidebar-divider: rgba(148, 163, 184, 0.11);
+  --sidebar-active-bg: linear-gradient(
+    90deg,
+    rgba(34, 179, 255, 0.28) 0%,
+    rgba(99, 102, 241, 0.16) 54%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  --sidebar-active-border: rgba(56, 189, 248, 0.44);
+  --sidebar-hover-bg: rgba(148, 163, 184, 0.08);
+}
+
+[data-theme="light"] {
+  --bg-page: #f1f5f9;
+  --bg-panel: #ffffff;
+  --bg-panel-alt: #f8fafc;
+  --bg-topbar: #ffffff;
+  --bg-inset: #f8fafc;
+  --bg-hover: #eef2f7;
+  --border-subtle: #d5dde8;
+  --border-strong: #b6c4d8;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --wazuh-blue: #0284c7;
+  --wazuh-blue-strong: #0369a1;
+  --wazuh-blue-bg: rgba(2, 132, 199, 0.1);
+  --vis-teal: #0d9488;
+  --vis-blue: #0284c7;
+  --vis-rose: #e11d48;
+  --vis-coral: #ea580c;
+  --vis-amber: #d97706;
+  --vis-plum: #6366f1;
+  --grid-stroke: #e2e8f0;
+  --panel-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+
+  --sidebar-bg: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  --sidebar-border: #d5dde8;
+  --sidebar-divider: #e2e8f0;
+  --sidebar-active-bg: linear-gradient(
+    90deg,
+    rgba(2, 132, 199, 0.16) 0%,
+    rgba(99, 102, 241, 0.08) 58%,
+    rgba(2, 132, 199, 0.01) 100%
+  );
+  --sidebar-active-border: rgba(2, 132, 199, 0.38);
+  --sidebar-hover-bg: #eef2f7;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Security Onion Elevated Slate Panels */
+.eui-panel {
+  background: linear-gradient(180deg, var(--bg-panel) 0%, var(--bg-panel-alt) 100%);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  box-shadow: var(--panel-shadow);
+}
+
+.so-kpi-card {
+  background: linear-gradient(135deg, var(--bg-panel) 0%, var(--bg-panel-alt) 100%);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  box-shadow: var(--panel-shadow);
+}
+
+/* Modern Pill Gradient Buttons */
+.btn-gradient-primary {
+  background: linear-gradient(135deg, #22b3ff 0%, #2563eb 58%, #4f46e5 100%);
+  color: #ffffff;
+  border-radius: 999px;
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
+  transition: transform 160ms ease, filter 160ms ease, box-shadow 160ms ease;
+}
+
+.btn-gradient-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(34, 179, 255, 0.34);
+}
+
+.btn-gradient-secondary {
+  background: linear-gradient(135deg, var(--bg-panel) 0%, var(--bg-inset) 100%);
+  color: var(--text-primary);
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+
+.btn-gradient-secondary:hover:not(:disabled) {
+  border-color: var(--wazuh-blue);
+  transform: translateY(-1px);
+}
+
+.btn-gradient-success {
+  background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+  color: #ffffff;
+  border-radius: 999px;
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  transition: transform 160ms ease, filter 160ms ease;
+}
+
+.btn-gradient-success:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.btn-gradient-danger {
+  background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+  color: #ffffff;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 113, 133, 0.35);
+  transition: transform 160ms ease, filter 160ms ease;
+}
+
+.btn-gradient-danger:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.so-circle-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #22b3ff 0%, #2563eb 65%, #4f46e5 100%);
+  color: #ffffff;
+  border: 1px solid rgba(125, 211, 252, 0.3);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 160ms ease, filter 160ms ease;
+}
+
+.so-circle-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.eui-input {
+  background-color: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  border-radius: 12px;
+}
+
+.eui-input:focus {
+  outline: none;
+  border-color: var(--wazuh-blue);
+}
+
+/* Floating Animated Sidebar */
+.sidebar-shell {
+  background: var(--sidebar-bg);
+  border-color: var(--sidebar-border);
+}
+
+.sidebar-divider {
+  height: 1px;
+  width: 100%;
+  background-color: var(--sidebar-divider);
+}
+
+.sidebar-pill-active {
+  background: var(--sidebar-active-bg);
+  border: 1px solid var(--sidebar-active-border);
+}
+
+.sidebar-pill-idle {
+  border: 1px solid transparent;
+}
+
+.sidebar-pill-idle:hover {
+  background-color: var(--sidebar-hover-bg);
+}
+
+.sidebar-edge-indicator {
+  position: absolute;
+  left: -13px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #38bdf8 0%, #6366f1 100%);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-page);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
